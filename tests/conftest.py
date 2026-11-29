@@ -81,6 +81,32 @@ def _fresh_database(request: pytest.FixtureRequest) -> None:
     drop_todos(request.getfixturevalue("postgres_url"))
 
 
+@pytest.fixture(autouse=True)
+def _clean_process_state() -> Iterator[None]:
+    """Drop leftovers of earlier tests (abandoned DB tasks, dead pools) so they cannot
+    steal CPU or event-loop time from timing-sensitive tests such as the unreachable-DB ones."""
+    import gc
+
+    def _sweep() -> None:
+        try:
+            from todo_api import db
+
+            for task in list(db._background_tasks):
+                if not task.done():
+                    try:
+                        task.cancel()
+                    except RuntimeError:  # its loop is already closed
+                        pass
+            db._background_tasks.clear()
+        except Exception:  # noqa: BLE001 - best effort clean-up
+            pass
+        gc.collect()
+
+    _sweep()
+    yield
+    _sweep()
+
+
 @pytest.fixture()
 def no_db() -> None:
     """Marker fixture: the test manages its own database (skips the per-test drop)."""
