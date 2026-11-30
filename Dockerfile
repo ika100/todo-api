@@ -19,6 +19,9 @@ FROM python:3.12-slim AS runtime
 LABEL org.opencontainers.image.source="https://github.com/ika100/todo-api" \
       org.opencontainers.image.description="REST API for todo lists (create, list, complete, delete todos)"
 
+# Patched OS packages on every build, so the release image scan does not depend on how old the base image tag is.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+
 # Fixed numeric IDs: Kubernetes cannot verify runAsNonRoot for a named user.
 RUN groupadd -r -g 10001 app && useradd -r -u 10001 -g app -d /app -s /usr/sbin/nologin app
 
