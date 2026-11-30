@@ -46,7 +46,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         finally:
             await db.close()
 
-    app = FastAPI(title="todo-api", version="0.1.1.dev0", lifespan=lifespan)
+    app = FastAPI(title="todo-api", version="0.1.2.dev0", lifespan=lifespan)
     install_error_handlers(app)
 
     @app.get("/health", response_model=HealthResponse)

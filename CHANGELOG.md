@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] — 2026-11-30
+
+Tagged commit: 48f2ff2
+
+### Bug Fixes
+- fix(docker): upgrade OS packages in the runtime image (#145) (48f2ff2)
+
 ## [0.1.0] — 2026-11-30
 
 Tagged commit: 136a96f
