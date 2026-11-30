@@ -24,12 +24,18 @@ def test_count_no_todos(client: TestClient):  # AC-900.2
 
 
 def test_count_does_not_shadow_patch(client: TestClient):  # AC-900.2
+    route = client.get("/todos/count")
+    assert route.status_code == 200, route.text
+    assert route.json() == {"count": 0}
     r = client.patch("/todos/count", json={"done": True})
     assert r.status_code == 404, r.text
     assert r.json() == NOT_FOUND
 
 
 def test_count_does_not_shadow_delete(client: TestClient):  # AC-900.2
+    route = client.get("/todos/count")
+    assert route.status_code == 200, route.text
+    assert route.json() == {"count": 0}
     r = client.delete("/todos/count")
     assert r.status_code == 404, r.text
     assert r.json() == NOT_FOUND
