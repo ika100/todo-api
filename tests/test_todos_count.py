@@ -36,10 +36,3 @@ def test_count_route_does_not_shadow_id_routes(client: TestClient):  # AC-900.2
     delete = client.delete("/todos/count")
     assert delete.status_code == 404, delete.text
     assert delete.json() == NOT_FOUND
-
-
-def test_count_route_keeps_id_routes_after_get_exists(client: TestClient):  # AC-900.2
-    # GET must work (route exists) while PATCH/DELETE on the same path stay "unknown id".
-    assert client.get("/todos/count").status_code == 200
-    assert client.patch("/todos/count", json={"done": True}).json() == NOT_FOUND
-    assert client.delete("/todos/count").json() == NOT_FOUND
