@@ -29,6 +29,7 @@ def test_count_empty_is_zero(client: TestClient):  # AC-900.2
 
 
 def test_count_route_does_not_shadow_id_routes(client: TestClient):  # AC-900.2
+    assert client.get("/todos/count").status_code == 200
     patch = client.patch("/todos/count", json={"done": True})
     assert patch.status_code == 404, patch.text
     assert patch.json() == NOT_FOUND
