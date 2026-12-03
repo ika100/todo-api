@@ -22,6 +22,7 @@ def test_count_empty_and_no_shadowing(client: TestClient):  # AC-900.2
     r = client.get("/todos/count")
     assert r.status_code == 200, r.text
     assert r.json() == {"count": 0}
+    assert type(r.json()["count"]) is int
     patched = client.patch("/todos/count", json={"done": True})
     assert patched.status_code == 404, patched.text
     assert patched.json() == NOT_FOUND
