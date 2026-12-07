@@ -36,13 +36,22 @@ def test_count_no_todos(client: TestClient):  # AC-900.2
 
 
 def test_patch_count_is_unknown_id(client: TestClient):  # AC-900.2
+    counted = client.get("/todos/count")
+    assert counted.status_code == 200, counted.text
+    assert counted.json() == {"count": 0}
     assert_not_found(client.patch("/todos/count", json={"done": True}))
 
 
 def test_delete_count_is_unknown_id(client: TestClient):  # AC-900.2
+    counted = client.get("/todos/count")
+    assert counted.status_code == 200, counted.text
+    assert counted.json() == {"count": 0}
     assert_not_found(client.delete("/todos/count"))
 
 
 def test_existing_list_unchanged(client: TestClient):  # AC-900.2
     todo = create(client, "a")
+    counted = client.get("/todos/count")
+    assert counted.status_code == 200, counted.text
+    assert counted.json() == {"count": 1}
     assert client.get("/todos").json() == [todo]
