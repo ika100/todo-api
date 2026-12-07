@@ -32,6 +32,7 @@ def test_count_no_todos(client: TestClient):  # AC-900.2
 
 def test_patch_count_is_not_found(client: TestClient):  # AC-900.2
     """AC-900.2: PATCH /todos/count is an unknown id, not the count route."""
+    assert client.get("/todos/count").status_code == 200  # route exists
     resp = client.patch("/todos/count", json={"done": True})
     assert resp.status_code == 404, resp.text
     assert resp.json() == NOT_FOUND
@@ -39,6 +40,7 @@ def test_patch_count_is_not_found(client: TestClient):  # AC-900.2
 
 def test_delete_count_is_not_found(client: TestClient):  # AC-900.2
     """AC-900.2: DELETE /todos/count is an unknown id, not the count route."""
+    assert client.get("/todos/count").status_code == 200  # route exists
     resp = client.delete("/todos/count")
     assert resp.status_code == 404, resp.text
     assert resp.json() == NOT_FOUND
