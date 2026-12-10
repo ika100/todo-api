@@ -8,7 +8,8 @@ from typing import TypeVar
 
 import psycopg
 import structlog
-from psycopg import AsyncConnection
+from psycopg import AsyncConnection, waiting
+from psycopg.abc import RV, PQGen
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
 from todo_api.errors import DatabaseUnavailable
@@ -44,6 +45,31 @@ class _DeadlineMissedError(Exception):
     """The operation finished after its deadline; it was rolled back, not committed."""
 
 
+class _PoolConnection(AsyncConnection):
+    """Connection whose abandoned operations are dropped instead of cancelled.
+
+    When an operation is cancelled mid-query, psycopg sends a server-side cancel request
+    from the event loop and then waits for the query to end. Against a hung server this
+    kept the loop busy for seconds and delayed every other request past its deadline.
+    Closing the connection frees the server just as well (it aborts the query when the
+    socket drops) and costs the loop nothing; the pool discards the closed connection.
+    """
+
+    async def wait(
+        self,
+        gen: PQGen[RV],
+        interval: float = 0.1,
+        timeout: float | None = None,
+    ) -> RV:
+        try:
+            return await waiting.wait_async(
+                gen, self.pgconn.socket, interval=interval, timeout=timeout
+            )
+        except asyncio.CancelledError:
+            self.pgconn.finish()
+            raise
+
+
 class Database:
     """Owns the pool; every operation answers within OP_DEADLINE_S."""
 
@@ -56,6 +82,7 @@ class Database:
             min_size=1,
             max_size=5,
             open=False,
+            connection_class=_PoolConnection,
             timeout=OP_DEADLINE_S,
             kwargs={"connect_timeout": 1},
             check=AsyncConnectionPool.check_connection,
