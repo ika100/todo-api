@@ -45,6 +45,28 @@ def new_container() -> Any:
     return PostgresContainer("postgres:17-alpine", driver=None)
 
 
+@contextmanager
+def private_database(admin_url: str) -> Iterator[str]:
+    """Create a uniquely named database on the server of ``admin_url``; drop it afterwards."""
+    import uuid
+    from urllib.parse import urlsplit, urlunsplit
+
+    import psycopg
+    from psycopg import sql
+
+    name = f"todo_test_{uuid.uuid4().hex}"
+    parts = urlsplit(admin_url)
+    with psycopg.connect(admin_url, autocommit=True, connect_timeout=5) as conn:
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    try:
+        yield urlunsplit(parts._replace(path=f"/{name}"))
+    finally:
+        with psycopg.connect(admin_url, autocommit=True, connect_timeout=5) as conn:
+            conn.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name))
+            )
+
+
 @pytest.fixture(scope="session")
 def postgres_url() -> Iterator[str]:
     """Real Postgres: TEST_DATABASE_URL, else a postgres:17-alpine testcontainer."""
@@ -53,7 +75,10 @@ def postgres_url() -> Iterator[str]:
         return
     env = os.environ.get("TEST_DATABASE_URL")
     if env:
-        yield env
+        # A shared server: concurrent runs must not share a database, because the per-test
+        # DROP TABLE of one run would lock against the open transactions of another.
+        with private_database(env) as url:
+            yield url
         return
     with new_container() as container:
         yield container.get_connection_url()
