@@ -13,7 +13,7 @@ from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
 from todo_api.errors import DatabaseUnavailable
 
-OP_DEADLINE_S = 1.0  # AC-001.17 allows 3 s; a paused server stalls the loop up to ~2 s more
+OP_DEADLINE_S = 1.0  # AC-001.17 allows 3 s; pool and connect timeouts stay within it
 SCHEMA_LOCK_ID = 7_431_001_001
 
 T = TypeVar("T")
@@ -56,8 +56,8 @@ class Database:
             min_size=1,
             max_size=5,
             open=False,
-            timeout=2.0,
-            kwargs={"connect_timeout": 2},
+            timeout=OP_DEADLINE_S,
+            kwargs={"connect_timeout": 1},
             check=AsyncConnectionPool.check_connection,
         )
 
@@ -96,6 +96,7 @@ class Database:
         task: asyncio.Task[T] = asyncio.ensure_future(self._guarded(op, deadline))
         done, _ = await asyncio.wait({task}, timeout=OP_DEADLINE_S)
         if not done:
+            task.cancel()  # stop waiting on a hung server; cleanup finishes in the background
             _background_tasks.add(task)
             task.add_done_callback(_consume)
             logger.warning("database_unavailable", error="DeadlineExceeded")
