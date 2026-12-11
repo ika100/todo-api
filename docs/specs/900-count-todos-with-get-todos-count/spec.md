@@ -1,7 +1,7 @@
 ---
 spec_id: 900-count-todos-with-get-todos-count
 title: Count the todos with GET /todos/count
-status: approved
+status: building
 priority: P2
 shape: service-python
 ---
@@ -39,3 +39,4 @@ None.
 - 2026-10-25 created
 - 2026-10-25 approved
 - 2026-12-07 AC-900.2 split: the unchanged id routes are AC-900.3 (guard), since their tests pass before the build (spec 234); task versions build 7, ship 6
+- 2026-12-11 building
