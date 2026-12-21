@@ -1,0 +1,38 @@
+"""Acceptance tests for spec 900: GET /todos/count."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+NOT_FOUND = {"error": {"code": "todo_not_found", "message": "This todo no longer exists"}}
+
+
+def test_count_three_todos(client: TestClient):  # AC-900.1
+    for title in ("a", "b", "c"):
+        assert client.post("/todos", json={"title": title}).status_code == 201
+    response = client.get("/todos/count")
+    assert response.status_code == 200
+    assert response.headers["content-type"].split(";")[0] == "application/json"
+    body = response.json()
+    assert body == {"count": 3}
+    assert type(body["count"]) is int
+
+
+def test_count_no_todos(client: TestClient):  # AC-900.2
+    response = client.get("/todos/count")
+    assert response.status_code == 200
+    body = response.json()
+    assert body == {"count": 0}
+    assert type(body["count"]) is int
+
+
+def test_patch_count_is_not_found(client: TestClient):  # AC-900.3
+    response = client.patch("/todos/count", json={"done": True})
+    assert response.status_code == 404
+    assert response.json() == NOT_FOUND
+
+
+def test_delete_count_is_not_found(client: TestClient):  # AC-900.3
+    response = client.delete("/todos/count")
+    assert response.status_code == 404
+    assert response.json() == NOT_FOUND
