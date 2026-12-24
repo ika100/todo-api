@@ -22,3 +22,10 @@ No filtering, paging or change to other endpoints (the router diff only adds `co
 ## Contract
 
 Matches `design.md`: `GET /todos/count` returns `200` `application/json` `{"count": <int>}` with no other keys; the `503 unavailable` path comes from the shared `db.run` error mapping, as for `GET /todos`; PATCH/DELETE `/todos/count` reach the existing id routes and answer `404 todo_not_found`. ✔
+
+## Docs
+
+Blocks in `README.md` (features, usage) and `docs/api.md` cover AC-900.1, AC-900.2, AC-900.3; docs check ok, none missing.
+
+- AC-900.1 / AC-900.2: `{"count": n}`, `application/json`, `{"count": 0}` with no todos match `router.py:40`. Port 8080 matches the Dockerfile.
+- AC-900.3: the 404 `todo_not_found` for PATCH/DELETE matches `router.py:56`, `router.py:72`. The docs omit the spec's "valid body" qualifier: `parse_patch` runs before the id check (`router.py:58`), so `PATCH /todos/count` with an invalid body answers `422`, not `404`. Deviation, minor.
