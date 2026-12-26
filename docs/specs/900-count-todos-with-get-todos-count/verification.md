@@ -28,3 +28,11 @@ Matches `design.md`: `count_todos` runs one `SELECT count(*) FROM todos` through
 1 of 4 mutants tested in 90 s (time budget of 90 s, `--budget`); the score covers the tested ones.
 
 1 of 1 mutants of the changed code were caught by the acceptance tests (100 %; spec 152, report only).
+
+## Docs
+
+Docs check: ok (`README.md`, `docs/api.md`), covers AC-900.1, AC-900.2, AC-900.3, none missing.
+
+- `README.md` Features and Usage blocks: the count answer, `0` when empty, the 404 on `PATCH`/`DELETE` and the curl example (port 8080 matches the Dockerfile) agree with `router.py:40-43` and the criteria.
+- `docs/api.md` `GET /todos/count`: `200` body, `503 unavailable` (message equals `MSG_UNAVAILABLE`), `404 todo_not_found` (message equals `MSG_TODO_NOT_FOUND`), `405 method_not_allowed` for `POST` (`errors.py:21`), and "PATCH body validated first" (`router.py:59` parses the body before the id) all match the code.
+- Deviations: none. The `503`, `405`, query-parameter and invalid-PATCH-body statements document inherited behaviour that no criterion covers; they are accurate but untested by the acceptance tests.
