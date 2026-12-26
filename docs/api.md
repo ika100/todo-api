@@ -36,10 +36,10 @@ GET /todos/count
 
 ## PATCH /todos/{id}
 
-Sets a todo's done state.
+Changes a todo's title and/or done state.
 
-- Request: JSON object with `done` (boolean).
-- Responses: `200` with the updated todo; `404 todo_not_found` for an unknown or malformed id; `422 invalid_request` for an invalid body; `503 unavailable`.
+- Request: JSON object with `title` (string, same rules as POST) and/or `done` (boolean), at least one. An empty body or a body with neither field gives `invalid_request`.
+- Responses: `200` with the updated todo; `404 todo_not_found` for an unknown or malformed id; `422` (`invalid_request`, `title_required`, `title_too_long`); `503 unavailable`.
 
 ## DELETE /todos/{id}
 
