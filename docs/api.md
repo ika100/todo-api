@@ -22,4 +22,4 @@ curl -i http://localhost:8080/todos/count
 
 ## PATCH /todos/count and DELETE /todos/count
 
-`count` is not a todo id. Both methods answer `404` `{"error": {"code": "todo_not_found", "message": "This todo no longer exists"}}`, exactly as for any unknown id. Other endpoints are unchanged. <!-- covers: AC-900.3 -->
+`count` is not a todo id. Both methods (`PATCH` with a valid body) answer `404` `{"error": {"code": "todo_not_found", "message": "This todo no longer exists"}}`, exactly as for any unknown id. Other endpoints are unchanged. <!-- covers: AC-900.3 -->
