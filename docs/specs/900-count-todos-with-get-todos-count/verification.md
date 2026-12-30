@@ -30,3 +30,17 @@ Matches `design.md`: only `GET` is registered on `/todos/count`, the count is on
 1 of 4 mutants tested in 90 s (time budget of 90 s, `--budget`); the score covers the tested ones.
 
 1 of 1 mutants of the changed code were caught by the acceptance tests (100 %; spec 152, report only).
+
+## Docs
+
+Docs check: ok (`README.md`, `docs/api.md`), commit 926fc65. No criterion verdict changed.
+
+| Criterion | Documented in | Checked against |
+|---|---|---|
+| AC-900.1 | `docs/api.md` GET /todos/count | `router.py:40`, `repository.py:38`; body `{"count": 3}`, 200 JSON |
+| AC-900.2 | `docs/api.md` GET /todos/count | same; `{"count": 0}` for an empty table |
+| AC-900.3 | `docs/api.md` GET /todos/count | `router.py:57`, `router.py:73`, `validation.py:67`; 404 `todo_not_found` |
+
+Older endpoint sections of `docs/api.md` (GET, POST, PATCH, DELETE `/todos`) match `router.py`, `validation.py`, `errors.py` and `repository.py`: statuses, error codes, the 200-character title limit, trimming, the `created_at` format and the 503 body.
+
+Deviation: the line "`PATCH /todos/count` ... answers `404`" holds only for a valid PATCH body. `patch_todo` (`router.py:59`) parses the body before the id, so an invalid body answers `422 invalid_request`. The test (`test_count_route_patch_is_not_found`) sends a valid body. The docs do not state this order.
