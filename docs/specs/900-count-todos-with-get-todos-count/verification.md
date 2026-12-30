@@ -30,3 +30,12 @@ Matches `design.md`: `GET /todos/count` returns `200` `{"count": n}` via `JSONRe
 
 Survived (a test that names the criterion would fail if it checked this):
 - `src/todo_api/todos/repository.py:41 0 → 1`
+
+## Docs
+
+| File | Criteria | Check |
+|---|---|---|
+| `README.md` | AC-900.1, AC-900.2, AC-900.3 | matches the code |
+| `docs/api.md` | AC-900.1, AC-900.2, AC-900.3 | matches the code: 200 body, `todo_not_found` message equals `src/todo_api/errors.py:16`, PATCH body is parsed before the id so an invalid body gives 422 (`router.py:59`) |
+
+Docs check ok; no missing criteria.
