@@ -38,3 +38,11 @@ def test_count_route_other_methods_stay_not_found(client: TestClient):  # AC-900
     assert deleted.status_code == 404, deleted.text
     assert deleted.json() == NOT_FOUND
     assert client.get("/todos").json() == [todo]
+    # existing endpoints on a real id behave as before
+    done = client.patch(f"/todos/{todo['id']}", json={"done": True})
+    assert done.status_code == 200, done.text
+    assert done.json() == {**todo, "done": True}
+    removed = client.delete(f"/todos/{todo['id']}")
+    assert removed.status_code == 204
+    assert removed.content == b""
+    assert client.get("/todos").json() == []
