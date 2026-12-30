@@ -45,3 +45,25 @@ See `CLAUDE.md` for the full agent workflow and `devbox.json` for the canonical 
 | Staging / prod | Open a PR in the platform gitops repo or `/gitops:promote todo-api <from> <to>` |
 
 Image: `ghcr.io/ika100/todo-api` — built and tagged automatically by CI.
+
+<!-- docs:features -->
+## Features
+
+- List, create, change (title and/or done state) and delete todos.
+- Count todos with `GET /todos/count`, which answers `200` with `{"count": <n>}`, and `{"count": 0}` when there are none. `PATCH` and `DELETE` on `/todos/count` answer `404 todo_not_found`, like any unknown id. <!-- covers: AC-900.1, AC-900.2, AC-900.3 -->
+
+Full reference: [docs/api.md](docs/api.md).
+<!-- /docs:features -->
+
+<!-- docs:usage -->
+## Usage
+
+```bash
+curl -i http://localhost:8080/todos/count
+# HTTP/1.1 200 OK
+# content-type: application/json
+#
+# {"count":3}
+```
+<!-- covers: AC-900.1 -->
+<!-- /docs:usage -->
