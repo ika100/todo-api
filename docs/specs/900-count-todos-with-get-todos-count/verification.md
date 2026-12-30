@@ -31,3 +31,15 @@ The success response and the 404 and 422 answers match `design.md`. The count ro
 2 of 4 mutants tested in 90 s (time budget of 90 s, `--budget`); the score covers the tested ones.
 
 2 of 2 mutants of the changed code were caught by the acceptance tests (100 %; spec 152, report only).
+
+## Docs
+
+Docs check: ok (README.md, docs/api.md); covers AC-900.1, AC-900.2, AC-900.3, none missing.
+
+| Criterion | Docs |
+|---|---|
+| AC-900.1 | docs/api.md "GET /todos/count" |
+| AC-900.2 | docs/api.md "GET /todos/count" |
+| AC-900.3 | docs/api.md "GET /todos/count" |
+
+The entries for GET /todos, POST /todos, PATCH /todos/{id} and DELETE /todos/{id} were checked against `src/todo_api/todos/router.py`, `validation.py`, `errors.py` and `db.py`. They match: status codes, error codes, trimming, the 1 to 200 length rule, body-before-id order, 404 for non-UUID ids, and 503 on database failure or deadline.
