@@ -31,3 +31,15 @@ Matches `design.md`: the count runs in the database through `Database.run`, the 
 0 of 4 mutants tested in 90 s (time budget of 90 s, `--budget`); the score covers the tested ones.
 
 No mutant was tested: the acceptance tests alone used the time budget (spec 152, report only).
+
+## Docs
+
+Docs check: ok, commit 53532ef. Files: `README.md`, `docs/api.md`.
+
+| Criterion | Docs block |
+|---|---|
+| AC-900.1 | `docs/api.md` GET /todos/count (three todos give `{"count": 3}`) |
+| AC-900.2 | `docs/api.md` GET /todos/count (no todos give `{"count": 0}`) |
+| AC-900.3 | `docs/api.md` PATCH and DELETE entries (`/todos/count` answers 404 `todo_not_found`) |
+
+The entries for `GET /todos`, `POST /todos`, `PATCH /todos/{id}` and `DELETE /todos/{id}` were checked against `src/todo_api/todos/router.py`, `validation.py` and `errors.py`: statuses, error codes, the body-before-id order and the 404 message match the code. The criteria of specs 001 and 002 were not read.
